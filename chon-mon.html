@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chọn môn</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+        body{background:#121212;color:#fff;padding:40px 20px;text-align:center;}
+        .offline-note{color:#81c784;font-size:16px;margin-bottom:15px;}
+        h1{color:#fff;margin-bottom:30px;font-size:28px;}
+        .khung-chon{background:#1e1e1e;padding:22px;border-radius:10px;display:inline-flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;}
+        select{padding:10px 14px;min-width:240px;border:1px solid #444;border-radius:6px;background:#252525;color:#fff;font-size:18px;}
+        .btn-xanh{padding:10px 20px;background:#1976d2;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:19px;}
+        .btn-xanh:hover{background:#1565c0;}
+        .btn-do{padding:10px 20px;background:#c62828;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:19px;}
+        .btn-do:hover{background:#b71c1c;}
+        .btn-tim{padding:12px 30px;background:#7b1fa2;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:18px;font-size:19px;}
+    </style>
+</head>
+<body>
+    <div class="offline-note">✅ CHẾ ĐỘ NGOẠI TUYẾN</div>
+    <h1>📚 VUI LÒNG CHỌN MÔN</h1>
+
+    <div class="khung-chon">
+        <select id="sltMon">
+            <option>-- Chọn môn --</option>
+        </select>
+        <button class="btn-xanh" id="btnVao">VÀO LUYỆN TẬP</button>
+        <button class="btn-do" id="btnXoa">🗑️ Xóa nhóm</button>
+    </div>
+    <br>
+    <button class="btn-tim" onclick="window.location.href='tao-the.html'">⬅️ Quay lại tạo thẻ</button>
+
+    <script>
+        let dsThe = JSON.parse(localStorage.getItem('flashcards')||'[]');
+        const slt = document.getElementById('sltMon');
+
+        function taiDanhSachMon(){
+            slt.innerHTML=`<option>-- Chọn môn --</option>`;
+            const daCo = new Map();
+            dsThe.forEach(the=>{
+                const khoa = the.nhom.trim().toLowerCase();
+                if(!daCo.has(khoa)) daCo.set(khoa, the.nhom);
+            });
+            daCo.forEach(ten=>{
+                const opt = document.createElement('option');
+                opt.value=ten; opt.textContent=ten; slt.appendChild(opt);
+            });
+        }
+        taiDanhSachMon();
+
+        document.getElementById('btnVao').onclick=()=>{
+            const chon = slt.value;
+            if(chon==='-- Chọn môn --') return alert('Chọn môn cần học!');
+            localStorage.setItem('monDangHoc',chon);
+            window.location.href='luyen-tap.html';
+        };
+
+        document.getElementById('btnXoa').onclick=()=>{
+            const chon = slt.value;
+            if(chon==='-- Chọn môn --') return alert('Chọn nhóm cần xóa!');
+            if(!confirm(`Xóa toàn bộ thẻ thuộc môn "${chon}"?`)) return;
+            dsThe = dsThe.filter(t=>t.nhom.trim().toLowerCase() !== chon.trim().toLowerCase());
+            localStorage.setItem('flashcards',JSON.stringify(dsThe));
+            taiDanhSachMon();
+            alert('✅ Đã xóa!');
+        };
+    </script>
+</body>
+</html>

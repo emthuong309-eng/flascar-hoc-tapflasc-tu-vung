@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Flashcard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background-color: #121212; color:#fff; padding: 30px 20px; max-width: 700px; margin: 0 auto; }
+        .offline-note { color: #81c784; text-align: center; font-size: 16px; margin-bottom: 15px; font-weight: 500; }
+        h1 { text-align: center; color: #fff; margin-bottom: 35px; font-size: 28px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .manual-box { background: #1e1e1e; border-radius: 10px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        .divider-text { text-align: center; color: #777; margin-bottom: 20px; font-size: 16px; position: relative; }
+        .divider-text::before, .divider-text::after { content: ""; position: absolute; top: 50%; width: 35%; height: 1px; background: #333; }
+        .divider-text::before { left: 0; }
+        .divider-text::after { right: 0; }
+        .form-group { margin-bottom: 18px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 12px; border: 1px solid #444; border-radius: 4px; font-size: 18px; background:#252525;color:#fff; }
+        .btn-save { width: 100%; padding: 14px; background: #2e7d32; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 20px; }
+        .btn-save:hover { background: #388e3c; }
+        .practice-btn { display: block; width: fit-content; margin: 25px auto 0; padding: 14px 40px; background: #1976d2; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 20px; }
+        .practice-btn:hover { background: #1565c0; }
+    </style>
+</head>
+<body>
+    <div class="offline-note">✅ CHẾ ĐỘ NGOẠI TUYẾN – KHÔNG CẦN MẠNG</div>
+    <h1>➕ TẠO FLASHCARD MỚI</h1>
+
+    <div class="manual-box">
+        <div class="divider-text">—— NHẬP THÔNG TIN THẺ ——</div>
+        <div class="form-group">
+            <select id="chonMon">
+                <option value="">-- Chọn môn / Nhập môn mới bên dưới --</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <input type="text" id="nhapMonMoi" placeholder="Hoặc nhập tên môn mới...">
+        </div>
+        <div class="form-group">
+            <input type="text" id="matTruocNhap" placeholder="Từ vựng">
+        </div>
+        <div class="form-group">
+            <input type="text" id="matSauNhap" placeholder="Nghĩa tiếng Việt">
+        </div>
+        <button class="btn-save" id="btnLuuTay">LƯU THẺ</button>
+    </div>
+
+    <button class="practice-btn" onclick="window.location.href='chon-mon.html'">VÀO LUYỆN TẬP</button>
+
+    <script>
+        let allFlashcards = JSON.parse(localStorage.getItem('flashcards') || '[]');
+        const slt = document.getElementById('chonMon');
+
+        function taiDanhSachMon(){
+            slt.innerHTML = `<option value="">-- Chọn môn / Nhập môn mới bên dưới --</option>`;
+            const daCo = new Map();
+            allFlashcards.forEach(the=>{
+                const khoa = the.nhom.trim().toLowerCase();
+                if(!daCo.has(khoa)) daCo.set(khoa, the.nhom);
+            });
+            daCo.forEach(ten=>{
+                const opt = document.createElement('option');
+                opt.value = ten; opt.textContent = ten; slt.appendChild(opt);
+            });
+        }
+        taiDanhSachMon();
+
+        document.getElementById('btnLuuTay').onclick = () => {
+            const monChon = document.getElementById('chonMon').value.trim();
+            const monNhap = document.getElementById('nhapMonMoi').value.trim();
+            const tenMon = monNhap || monChon || 'Chưa phân loại';
+            const tu = document.getElementById('matTruocNhap').value.trim();
+            const nghia = document.getElementById('matSauNhap').value.trim();
+            
+            if (!tu || !nghia) return alert('Nhập đủ Từ vựng & Nghĩa!');
+            
+            allFlashcards.push({
+                matTruoc: tu,
+                matSau: nghia,
+                nhom: tenMon,
+                chuan: tenMon.trim().toLowerCase()
+            });
+            
+            localStorage.setItem('flashcards', JSON.stringify(allFlashcards));
+            taiDanhSachMon();
+            
+            document.getElementById('nhapMonMoi').value = '';
+            document.getElementById('matTruocNhap').value = '';
+            document.getElementById('matSauNhap').value = '';
+            alert('✅ Đã lưu thẻ!');
+        };
+
+        window.addEventListener('focus', taiDanhSachMon);
+    </script>
+</body>
+</html>
